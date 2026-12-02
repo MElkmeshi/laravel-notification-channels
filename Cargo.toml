@@ -1,0 +1,66 @@
+[package]
+name = "laravel-notification-channels"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+description = "Web Push, Telegram, Twilio, and FCM notification channels for Laravel Rust: a port of the laravel-notification-channels packages."
+repository = "https://github.com/rivervo/laravel-notification-channels"
+readme = "README.md"
+keywords = ["laravel", "notifications", "webpush", "telegram", "fcm"]
+categories = ["web-programming", "api-bindings"]
+include = ["src/**", "database/**", "build.rs", "Cargo.toml", "README.md", "LICENSE.md", "CHANGELOG.md", "rustfmt.toml"]
+
+[features]
+default = ["webpush", "telegram", "twilio", "fcm"]
+## The Web Push channel (`laravel-notification-channels/webpush`): stores subscriptions in the
+## database and encrypts payloads (RFC 8291) with VAPID (RFC 8292).
+webpush = ["laravel-rust/database", "dep:web-push-native", "dep:base64ct", "dep:http"]
+## The Telegram channel (`laravel-notification-channels/telegram`).
+telegram = []
+## The Twilio channel (`laravel-notification-channels/twilio`).
+twilio = []
+## The Firebase Cloud Messaging channels (`laravel-notification-channels/fcm`), sending
+## through `laravel-firebase`.
+fcm = ["dep:laravel-firebase"]
+## Enables Laravel's SQLite driver. Applications usually enable their driver on `laravel-rust`
+## themselves, so these features only matter when nothing else selects a driver.
+sqlite = ["laravel-rust/database-sqlite"]
+## Enables Laravel's PostgreSQL driver.
+postgres = ["laravel-rust/database-postgres"]
+## Enables Laravel's MySQL and MariaDB driver.
+mysql = ["laravel-rust/database-mysql"]
+
+[dependencies]
+laravel-rust = { version = "0.1.4", default-features = false }
+base64ct = { version = "1.8", features = ["alloc"], optional = true }
+http = { version = "1", optional = true }
+laravel-firebase = { version = "0.1", optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+thiserror = "2"
+web-push-native = { version = "0.5", optional = true }
+
+[dev-dependencies]
+laravel-rust = { version = "0.1.4", default-features = false, features = ["database", "database-sqlite"] }
+base64ct = { version = "1.8", features = ["alloc"] }
+web-push-native = "0.5"
+
+[package.metadata.docs.rs]
+features = ["sqlite"]
+
+[[test]]
+name = "webpush"
+required-features = ["webpush"]
+
+[[test]]
+name = "telegram"
+required-features = ["telegram"]
+
+[[test]]
+name = "twilio"
+required-features = ["twilio"]
+
+[[test]]
+name = "fcm"
+required-features = ["fcm"]
